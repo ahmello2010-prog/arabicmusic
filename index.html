@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>ديوان الموسيقى</title>
+        <link
+            href="https://fonts.googleapis.com/css2?family=Alkalami&family=Cascadia+Code:ital,wght@0,200..700;1,200..700&display=swap"
+            rel="stylesheet" />
+        <link rel="stylesheet" href="css/style.css" />
+    </head>
+    <body class="theme-default" id="site-body">
+        <!-- الهيدر الرئيسي المباشر بعد مسح البانر -->
+        <header class="main-header">
+            <button class="sidebar-toggle-btn" onclick="toggleSidebar(true)">☰</button>
+            <h1 class="site-title">ديوان الموسيقى</h1>
+            <p class="site-subtitle">تصفح تاريخ روائع ورواد الموسيقى العربية واستمع لأجمل الألحان</p>
+        </header>
+
+        <div class="styled-divider"></div>
+
+        <section class="promo-theater-section">
+            <div class="theater-stage">
+                <!-- كارت عمرو دياب -->
+                <div class="theater-card card-amr" onclick="selectArtistFromTheater('amr')">
+                    <div class="theater-overlay"></div>
+                    <img src="img/Amrr.jfif" alt="عمرو دياب" />
+                    <div class="artist-theater-name">عمرو دياب</div>
+                </div>
+
+                <!-- كارت جورج وسوف -->
+                <div class="theater-card card-george" onclick="selectArtistFromTheater('george')">
+                    <div class="theater-overlay"></div>
+                    <img src="img/George.jfif" alt="جورج وسوف" />
+                    <div class="artist-theater-name">جورج وسوف</div>
+                </div>
+
+                <!-- كارت كوكتيل التسعينات المطور في السنتر -->
+                <div class="theater-card card-cocktail" onclick="selectArtistFromTheater('cocktail')">
+                    <div class="theater-overlay"></div>
+                    <img src="img/cocktail.jpeg" alt="كوكتيل التسعينات" />
+                    <div class="artist-theater-name">كوكتيل التسعينات</div>
+                </div>
+
+                <!-- كارت ذكرى التونسية -->
+                <div class="theater-card card-thekra" onclick="selectArtistFromTheater('thekra')">
+                    <div class="theater-overlay"></div>
+                    <img src="img/Zekra.jfif" alt="ذكرى" />
+                    <div class="artist-theater-name">ذكرى محمد</div>
+                </div>
+            </div>
+        </section>
+
+        <nav class="museum-navigation">
+            <button class="museum-btn btn-amr" id="nav-btn-amr" onclick="switchMuseum('amr', this)">
+                متحف عمرو دياب
+            </button>
+            <button class="museum-btn btn-george" id="nav-btn-george" onclick="switchMuseum('george', this)">
+                متحف جورج وسوف
+            </button>
+            <button class="museum-btn btn-cocktail" id="nav-btn-cocktail" onclick="switchMuseum('cocktail', this)">
+                كوكتيل التسعينات
+            </button>
+            <button class="museum-btn btn-thekra" id="nav-btn-thekra" onclick="switchMuseum('thekra', this)">
+                متحف ذكرى
+            </button>
+        </nav>
+
+        <!-- محرك البحث اللحظي المطور -->
+        <section class="search-section">
+            <input
+                type="text"
+                id="search-input"
+                placeholder="ابحث عن أي أغنية أو تفاصيل فنية  ..."
+                oninput="filterSongs()" />
+        </section>
+
+        <!-- مكان استعراض الكروت المتمددة والمشغلات الذكية -->
+        <main class="songs-grid" id="songs-container"></main>
+        <!-- توليد المحتوى تلقائياً -->
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar(false)"></div>
+
+        <aside class="amazon-sidebar" id="amazonSidebar">
+            <div class="sidebar-header">
+                <div class="user-greeting">ديوان الموسيقى</div>
+                <button class="sidebar-close-btn" onclick="toggleSidebar(false)">×</button>
+            </div>
+            <div class="sidebar-content">
+                <div class="sidebar-section-title">الأقسام الرئيسية</div>
+                <ul class="sidebar-links-list">
+                    <li><a href="index.html" class="sidebar-link active-link">🏠 الصفحة الرئيسية</a></li>
+                    <li><a href="contribute.html" class="sidebar-link">💬 صفحة التعليقات والطلبات</a></li>
+                    <li><a href="about.html" class="sidebar-link">ℹ️ معلومات عن الديوان</a></li>
+                </ul>
+
+                <div class="sidebar-divider"></div>
+            </div>
+        </aside>
+        <script src="js/script.js"></script>
+    </body>
+</html>

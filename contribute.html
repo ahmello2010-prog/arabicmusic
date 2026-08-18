@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>مساحة تعليقات العشاق - متحف الأساطير</title>
+        <link
+            href="https://fonts.googleapis.com/css2?family=Alkalami&family=Cascadia+Code:ital,wght@0,200..700;1,200..700&display=swap"
+            rel="stylesheet" />
+        <!-- ربط التنسيقات المخصصة الحصرية بهذه الصفحة -->
+        <link rel="stylesheet" href="css/style.css" />
+    </head>
+    <body class="contribute-page-body">
+        <!-- زر للعودة السلسة للمتحف الرئيسي -->
+        <header class="main-header"></header>
+
+        <div class="back-nav-box">
+            <a href="index.html" class="back-home-link">← العودة للصفحة الرئيسية</a>
+        </div>
+
+        <!-- حاوي الصفحة المقسم برمجياً لليمين واليسار -->
+        <div class="comments-page-container">
+            <!-- 📱 الجانب الأيمن: قسم استعراض تعليقات تيك توك المستمرة -->
+            <section class="comments-display-side">
+                <h2 class="comments-side-title">تعليقات وشروحات الجمهور المباشرة</h2>
+                <div class="comments-scroll-area" id="comments-list">
+                    <!-- يتم توليد كروت التعليقات هنا تلقائياً بواسطة الجافا سكريبت -->
+                </div>
+            </section>
+
+            <!-- ✍️ الجانب الأيسر: مربع إرسال الطلب المصغر والأنيق -->
+            <section class="request-form-side">
+                <h3>اكتب شرحك الخاص</h3>
+                <p>أضف أغنيتك المفضلة وسجل بصمتك الفنية في ثوانٍ دون تعقيد.</p>
+
+                <form class="small-form" id="wa-tiktok-form">
+                    <input type="text" id="username-input" placeholder="الاسم" required />
+                    <input type="text" id="songname-input" placeholder="اسم الأغنية المطلوبة" required />
+
+                    <select id="museum-select" required>
+                        <option value="" disabled selected>اختر متحف الفنان</option>
+                        <option value="عمرو دياب">متحف عمرو دياب</option>
+                        <option value="جورج وسوف">متحف جورج وسوف</option>
+                        <option value="كوكتيل التسعينات">كوكتيل التسعينات</option>
+                        <option value="ذكرى">متحف ذكرى</option>
+                    </select>
+
+                    <textarea
+                        id="story-textarea"
+                        rows="4"
+                        placeholder="اكتب حدوتة الأغنية أو شرحك الفني بأسلوبك..."
+                        required></textarea>
+
+                    <button type="submit" class="submit-request-btn">نشر تعليقك</button>
+                </form>
+            </section>
+        </div>
+
+        <!-- ربط ملف الجافا سكريبت الخاص بالتعليقات -->
+        <script type="module">
+            // 1. استدعاء مكتبات الـ Realtime Database من جوجل
+            import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+            import {
+                getDatabase,
+                ref,
+                push,
+                onValue,
+                update,
+                remove
+            } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+            // 🌟 إضافة: توليد بصمة رقمية سرية وخفية لمتصفح هذا الزائر لتمييزه عن الآخرين للأبد
+            let mySecretUID = localStorage.getItem("museum_user_uid");
+            if (!mySecretUID) {
+                mySecretUID = "user_" + Math.random().toString(36).substr(2, 9) + "_" + Date.now();
+                localStorage.setItem("museum_user_uid", mySecretUID);
+            }
+
+            // 2. إعدادات الربط المباشرة مع الرابط الخاص بك
+            const firebaseConfig = {
+                databaseURL: "https://great-songs-e334c-default-rtdb.firebaseio.com"
+            };
+
+            // 3. تهيئة الاتصال بالقاعدة
+            const app = initializeApp(firebaseConfig);
+            const db = getDatabase(app);
+            const commentsRef = ref(db, "comments");
+
+            let editingCommentId = null;
+            let allComments = [];
+
+            // 4. ميزة تيك توك: الاستماع اللحظي للسيرفر (أي تعليق يكتبه أي شخص يظهر للجميع فوراً)
+            onValue(commentsRef, (snapshot) => {
+                allComments = [];
+                const data = snapshot.val();
+
+                if (data) {
+                    // تحويل البيانات القادمة من السيرفر إلى مصفوفة مرتبة
+                    Object.keys(data).forEach((key) => {
+                        allComments.push({ id: key, ...data[key] });
+                    });
+                }
+                renderComments(allComments);
+            });
+
+            // 5. دالة بناء وعرض كروت التعليقات على الشاشة (الترتيب الصحيح)
+            function renderComments(comments) {
+                const listContainer = document.getElementById("comments-list");
+                listContainer.innerHTML = "";
+
+                // 1. الفحص أولاً لو كانت التعليقات فارغة
+                if (comments.length === 0) {
+                    listContainer.innerHTML = `<p style="text-align: center; color: #666; margin-top: 40px; font-size: 0.95rem;">كن أول من يكتب شرحاً يراه كل الناس في العالم! 🌟</p>`;
+                    return;
+                }
+
+                // 2. هنا نلف على التعليقات (جوه الحلقة بنحط سطر فحص الخصوصية)
+                comments
+                    .slice()
+                    .reverse()
+                    .forEach((comment) => {
+                        const initialLetter = comment.user ? comment.user.charAt(0) : "؟";
+
+                        // 🌟 مكانها الصح هنا (جوه القوس عشان تقرأ كل تعليق لوحده)
+                        const isMyComment = comment.ownerUID === mySecretUID;
+
+                        const card = document.createElement("div");
+                        card.className = "tiktok-comment-card";
+                        card.innerHTML = `
+            <div class="comment-header">
+                <div class="comment-user-info">
+                    <div class="user-avatar-placeholder">${initialLetter}</div>
+                    <div>
+                        <div class="comment-user-name">${comment.user}</div>
+                        <div style="font-size: 0.75rem; color: #777; margin-top: 2px;">أغنية: ${comment.song}</div>
+                    </div>
+                </div>
+                <span class="comment-tag-museum">${comment.museum}</span>
+            </div>
+            <p class="comment-text-content">${comment.text}</p>
+            
+            <!-- هنا شرط إظهار الأزرار بناءً على الفحص السحري -->
+            ${
+                isMyComment
+                    ? `
+            <div class="comment-actions-box">
+                <button class="action-btn-whatsapp btn-edit-wa" onclick="triggerWhatsAppEdit('${comment.id}')">✍️ تعديل</button>
+                <button class="action-btn-whatsapp btn-delete-wa" onclick="deleteComment('${comment.id}')">🗑️ حذف</button>
+            </div>
+            `
+                    : ""
+            }
+        `;
+                        listContainer.appendChild(card);
+                    });
+            }
+
+            // 6. دالة النشر والتعديل السحابي المباشر (مضافاً إليها سطر حماية البصمة)
+            document.getElementById("wa-tiktok-form").addEventListener("submit", async function (e) {
+                e.preventDefault();
+
+                const userVal = document.getElementById("username-input").value.trim();
+                const songVal = document.getElementById("songname-input").value.trim();
+                const museumVal = document.getElementById("museum-select").value;
+                const textVal = document.getElementById("story-textarea").value.trim();
+
+                try {
+                    if (editingCommentId !== null) {
+                        // تحديث سحابي على طريقة الواتساب
+                        const exactCommentRef = ref(db, `comments/${editingCommentId}`);
+                        await update(exactCommentRef, {
+                            user: userVal,
+                            song: songVal,
+                            museum: museumVal,
+                            text: textVal
+                        });
+                        editingCommentId = null;
+                        document.querySelector(".submit-request-btn").innerText = "نشر فوراً";
+                        alert("تم تعديل التعليق!");
+                    } else {
+                        // إضافة تعليق سحابي جديد يراه كل زوار موقعك في نفس الثانية
+                        await push(commentsRef, {
+                            user: userVal,
+                            song: songVal,
+                            museum: museumVal,
+                            text: textVal,
+                            ownerUID: mySecretUID, // 🌟 الإضافة الـ 3 هنا: دمغ بصمة صاحب التعليق الخفية لحماية رسالته
+                            timestamp: Date.now()
+                        });
+                        alert("تم نشر تعليقك بنجاح!");
+                    }
+                    this.reset();
+                } catch (error) {
+                    alert("حدث خطأ أثناء الاتصال بالخادم، تأكد من فتح صلاحيات قواعد البيانات (Rules).");
+                }
+            });
+
+            // 7. ربط أزرار الكروت بالمتصفح بشكل مستقل (مضافاً إليها الإضافة الرابعة للأمان والتحقق)
+            window.triggerWhatsAppEdit = function (commentId) {
+                const comment = allComments.find((c) => c.id === commentId);
+
+                // 🌟 الإضافة الرابعة (أ): منع تشغيل التعديل نهائياً إذا لم تكن البصمة مطابقة لمالك الرسالة
+                if (!comment || comment.ownerUID !== mySecretUID) {
+                    alert("عذراً! لا يمكنك التعديل");
+                    return;
+                }
+
+                document.getElementById("username-input").value = comment.user;
+                document.getElementById("songname-input").value = comment.song;
+                document.getElementById("museum-select").value = comment.museum;
+                document.getElementById("story-textarea").value = comment.text;
+
+                editingCommentId = commentId;
+                document.querySelector(".submit-request-btn").innerText = "تأكيد وتثبيت التعديل على السيرفر 🔐";
+                document.getElementById("story-textarea").focus();
+            };
+
+            window.deleteComment = async function (commentId) {
+                const comment = allComments.find((c) => c.id === commentId);
+
+                // 🌟 الإضافة الرابعة (ب): منع تشغيل الحذف نهائياً إذا لم تكن البصمة مطابقة لمالك الرسالة
+                if (!comment || comment.ownerUID !== mySecretUID) {
+                    alert("عذراً! لا يمكنك الحذف.");
+                    return;
+                }
+
+                if (confirm("هل أنت متأكد من حذف تعليقك نهائياً")) {
+                    try {
+                        const exactCommentRef = ref(db, `comments/${commentId}`);
+                        await remove(exactCommentRef);
+                        if (editingCommentId === commentId) {
+                            editingCommentId = null;
+                            document.querySelector(".submit-request-btn").innerText = "نشر فوراً";
+                            document.getElementById("wa-tiktok-form").reset();
+                        }
+                    } catch (error) {
+                        alert("فشل الحذف من السيرفر.");
+                    }
+                }
+            };
+            // دالة التحكم بالقائمة الجانبية في صفحة التعليقات
+            function toggleSidebar(isOpen) {
+                const sidebar = document.getElementById("amazonSidebar");
+                const overlay = document.getElementById("sidebarOverlay");
+
+                if (isOpen) {
+                    sidebar.classList.add("open");
+                    overlay.classList.add("active");
+                    document.body.style.overflow = "hidden";
+                } else {
+                    sidebar.classList.remove("open");
+                    overlay.classList.remove("active");
+                    document.body.style.overflow = "";
+                }
+            }
+        </script>
+    </body>
+</html>
